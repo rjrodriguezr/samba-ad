@@ -1,0 +1,25 @@
+services:
+  samba-dc:
+    image: nowsci/samba-domain:latest
+    container_name: samba_active_directory
+    privileged: true
+    environment:
+      - DOMAIN=policia.gob.pe
+      - DOMAINPASS=697Are27           # Contraseña del Administrador del AD
+      - INSECURELDAP=true             # Permite conexiones LDAP sin SSL
+      - NOCOMPLEXITY=true             # Desactiva la complejidad de contraseñas para pruebas
+      - HOSTIP=192.168.168.190        # Crucial: IP que el AD anuncia a los clientes (como 192.168.168.166)
+    ports:
+      # Exposición estándar a todas las interfaces (0.0.0.0). 
+      # Deberás abrir estos puertos en el firewall del servidor (192.168.168.190) 
+      # y permitir solo el tráfico desde la IP del cliente (192.168.168.166).
+      - "389:389"      # LDAP estándar
+      - "636:636"      # LDAPS
+      - "88:88"        # Kerberos TCP
+      - "88:88/udp"    # Kerberos UDP
+    volumes:
+      - samba_prod_data:/var/lib/samba
+    restart: always
+
+volumes:
+  samba_prod_data:

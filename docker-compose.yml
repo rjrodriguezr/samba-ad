@@ -1,0 +1,28 @@
+services:
+  samba-dc:
+    image: nowsci/samba-domain:latest
+    container_name: samba_active_directory
+    privileged: true
+    environment:
+      - DOMAIN=policia.gob.pe
+      - DOMAINPASS=697Are27  # Contraseña del Administrador del AD
+      - INSECURELDAP=true             # Permite conexiones LDAP sin SSL (ideal para agilizar pruebas locales)
+      - NOCOMPLEXITY=true             # Desactiva la complejidad estricta de contraseñas para tus usuarios de prueba
+    ports:
+      - "389:389"      # LDAP estándar (Aquí apuntarán Kong y tu backend en Java)
+      - "636:636"      # LDAPS (LDAP Seguro sobre SSL)
+      - "88:88"        # Kerberos autenticación
+      - "88:88/udp"
+    volumes:
+      - samba_data:/var/lib/samba
+    networks:
+      thoth-net:
+        ipv4_address: 172.18.0.100
+    restart: always
+
+volumes:
+  samba_data:
+
+networks:
+  thoth-net:
+    external: true
